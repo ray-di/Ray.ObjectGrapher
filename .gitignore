@@ -8,3 +8,6 @@
 /.phpcs-cache
 .phpunit.result.cache
 /.phpunit.cache/
+.DS_Store
+/tests/bin/package.dot
+/tests/bin/package.png

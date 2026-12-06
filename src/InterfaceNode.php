@@ -30,7 +30,8 @@ final class InterfaceNode implements NodeInterface
     /** @var string */
     private $bgColor;
 
-    public function __construct(string $id, string $interface, string $named)
+    /** @param string $link DOT attributes from SourceLink */
+    public function __construct(string $id, string $interface, string $named, private string $link = '')
     {
         $this->id = $id;
         $interface ? $this->setNamespace($interface) : $this->setInstance();
@@ -49,7 +50,7 @@ final class InterfaceNode implements NodeInterface
 <font color="#000000">{$this->interface}<br align="left"/></font>
 </td>
 </tr>
-</table>>, shape=box]
+</table>>, shape=box{$this->link}]
 EOT;
 
         return str_replace(PHP_EOL, '', $html);

@@ -17,7 +17,7 @@
         "bear/resource": "^1.27.0",
         "bear/sunday": "^1.8.0",
         "doctrine/coding-standard": "^14.0",
-        "phpmd/phpmd": "^2.6",
+        "phpmd/phpmd": "^3.0",
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^10.5",
         "ray/di": "^2.19.0|2.x-dev",
@@ -47,6 +47,9 @@
         "image:package": [
             "php ./tests/bin/package.php && dot -T png ./tests/bin/package.dot -o ./tests/bin/package.png && open ./tests/bin/package.png"
         ],
+        "docs": [
+            "php ./tests/bin/docs.php && dot -T svg ./docs/object-graph.dot -o ./docs/object-graph.svg"
+        ],
         "test": [
             "phpunit"
         ],
@@ -66,6 +69,7 @@
         ]
     },
     "scripts-descriptions": {
+        "docs": "Generate the clickable SVG object graph in docs/",
         "test": "Run unit tests",
         "tests": "Run coding standards, tests, and static analysis",
         "coverage": "Generate test coverage report with Xdebug",

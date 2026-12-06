@@ -23,8 +23,9 @@ final class ProviderNode implements NodeInterface
      * @param string        $id       ID
      * @param string        $provider Provider
      * @param array<string> $setters
+     * @param string        $link     DOT attributes from SourceLink
      */
-    public function __construct(string $id, string $provider, array $setters)
+    public function __construct(string $id, string $provider, array $setters, private string $link = '')
     {
         $this->id = $id;
         $this->provider = str_replace('\\', '\\\\', $provider);
@@ -38,7 +39,7 @@ final class ProviderNode implements NodeInterface
         $html = /* @lang html */ <<< EOT
 {$this->id} [style=solid, margin=0.02, label=<<table cellspacing="0" cellpadding="5" cellborder="1" border="0"><tr><td align="left" port="header" bgcolor="#aaaaaa"><font color="#ffffff">{$this->provider}<br align="left"/></font></td></tr>
 {$this->settersTable}
-</table>>, shape=box]
+</table>>, shape=box{$this->link}]
 EOT;
 
         return str_replace(PHP_EOL, '', $html);
