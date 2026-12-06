@@ -20,6 +20,8 @@ use function str_starts_with;
 use function strlen;
 use function substr;
 
+use const DIRECTORY_SEPARATOR;
+
 /**
  * Builds the DOT attributes that link a node to its source file.
  * Classes outside the root directory or under its vendor/ get no link.
@@ -79,6 +81,6 @@ final class SourceLink
 
     private function normalize(string $path): string
     {
-        return str_replace('\\', '/', $path);
+        return DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $path) : $path;
     }
 }

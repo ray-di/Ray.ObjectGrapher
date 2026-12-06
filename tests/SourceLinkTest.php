@@ -18,6 +18,8 @@ use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
 
+use const DIRECTORY_SEPARATOR;
+
 class SourceLinkTest extends TestCase
 {
     private const URL = 'https://github.com/ray-di/Ray.ObjectGrapher/blob/1.x';
@@ -90,6 +92,35 @@ class SourceLinkTest extends TestCase
         }
 
         $this->assertStringContainsString('URL="' . self::URL . '/My%20Dir%231/' . $class . '.php"', $actual);
+    }
+
+    public function testBackslashInPosixDirectoryNameIsNotASeparator(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $this->markTestSkipped('Backslash is a directory separator on Windows');
+        }
+
+        $base = sys_get_temp_dir() . '/' . uniqid('source-link-');
+        $class = 'SourceLinkBackslash' . uniqid();
+        $outside = $base . '/repo\\extra';
+        mkdir($base . '/repo', 0777, true);
+        mkdir($outside);
+        $file = $outside . '/' . $class . '.php';
+        file_put_contents($file, "<?php\nclass {$class} {}\n");
+        try {
+            require $file;
+            $sourceLink = new SourceLink(self::URL, $base . '/repo');
+            $actual = $sourceLink($class);
+            $inBase = (new SourceLink(self::URL, $base))($class);
+        } finally {
+            unlink($file);
+            rmdir($outside);
+            rmdir($base . '/repo');
+            rmdir($base);
+        }
+
+        $this->assertSame('', $actual);
+        $this->assertStringContainsString('URL="' . self::URL . '/repo%5Cextra/' . $class . '.php"', $inBase);
     }
 
     /** @return array<string, array{string, string}> */
