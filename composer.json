@@ -47,6 +47,9 @@
         "image:package": [
             "php ./tests/bin/package.php && dot -T png ./tests/bin/package.dot -o ./tests/bin/package.png && open ./tests/bin/package.png"
         ],
+        "docs": [
+            "php ./tests/bin/docs.php && dot -T svg ./docs/object-graph.dot -o ./docs/object-graph.svg"
+        ],
         "test": [
             "phpunit"
         ],
@@ -66,6 +69,7 @@
         ]
     },
     "scripts-descriptions": {
+        "docs": "Generate the clickable SVG object graph in docs/",
         "test": "Run unit tests",
         "tests": "Run coding standards, tests, and static analysis",
         "coverage": "Generate test coverage report with Xdebug",
