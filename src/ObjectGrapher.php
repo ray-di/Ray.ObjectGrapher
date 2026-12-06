@@ -46,9 +46,15 @@ final class ObjectGrapher
 
     /** @var SnakeName */
     private $snakeName;
+    private SourceLink $sourceLink;
 
-    public function __construct()
+    /**
+     * @param string $sourceUrl Base URL of the source tree, e.g. https://github.com/vendor/repo/blob/1.x
+     * @param string $rootDir   Local directory that $sourceUrl points to
+     */
+    public function __construct(string $sourceUrl = '', string $rootDir = '')
     {
+        $this->sourceLink = new SourceLink($sourceUrl, $rootDir);
         $this->prop = new Prop();
         $this->graph = new Graph();
         $this->dependencyId = new DependencyId();
@@ -81,7 +87,7 @@ final class ObjectGrapher
         $isTargetBinding = ! interface_exists($type);
         $dependencyId = ($this->dependencyId)($type, $name);
         if (! $isTargetBinding) {
-            $this->graph->addNode(new InterfaceNode($dependencyId, $type, $name));
+            $this->graph->addNode(new InterfaceNode($dependencyId, $type, $name, ($this->sourceLink)($type)));
         }
 
         if ($dependency instanceof Instance) {
@@ -106,19 +112,20 @@ final class ObjectGrapher
         }
 
         $setters = $this->lineDependency($dependency);
-        $this->graph->addNode(new ClassNode($dependency->classId, $dependency->class, $setters));
+        $this->graph->addNode(new ClassNode($dependency->classId, $dependency->class, $setters, ($this->sourceLink)($dependency->class)));
     }
 
     private function providerNode(string $interfaceId, DependencyProvider $dependency): void
     {
         $dependency = new MyDependency(($this->prop)($dependency, 'dependency'));
         $setters = $this->lineDependency($dependency);
-        $this->graph->addNode(new ProviderNode($dependency->classId, $dependency->class, $setters));
+        $link = ($this->sourceLink)($dependency->class);
+        $this->graph->addNode(new ProviderNode($dependency->classId, $dependency->class, $setters, $link));
         if ($interfaceId) {
             $this->graph->addArrow(new ToProvider($interfaceId, $dependency->classId));
         }
 
-        $this->graph->addNode(new ClassNode($dependency->classId, $dependency->class, $setters));
+        $this->graph->addNode(new ClassNode($dependency->classId, $dependency->class, $setters, $link));
     }
 
     /** @return array<string> setter symbol */
@@ -158,7 +165,7 @@ final class ObjectGrapher
             return;
         }
 
-        $this->graph->addNode(new InterfaceNode($dependencyId, $type, $name));
+        $this->graph->addNode(new InterfaceNode($dependencyId, $type, $name, ($this->sourceLink)($type)));
     }
 
     private function addClassNode(string $dependencyIndex): void
@@ -167,7 +174,7 @@ final class ObjectGrapher
         assert(class_exists($type));
         $isAbstract = (new ReflectionClass($type))->isAbstract();
         if ($isAbstract) {
-            $this->graph->addNode(new InterfaceNode(($this->classId)($type), $type, $name));
+            $this->graph->addNode(new InterfaceNode(($this->classId)($type), $type, $name, ($this->sourceLink)($type)));
 
             return;
         }
@@ -208,7 +215,7 @@ final class ObjectGrapher
         assert($dependency instanceof Dependency);
         $this->dependencies[$dependencyIndex] = $dependency;
         $setters = $this->lineDependency(new MyDependency($dependency));
-        $this->graph->addNode(new ClassNode(($this->classId)($type), $type, $setters));
+        $this->graph->addNode(new ClassNode(($this->classId)($type), $type, $setters, ($this->sourceLink)($type)));
     }
 
     private function toString(): string

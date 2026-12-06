@@ -11,9 +11,20 @@ use Ray\Aop\Matcher;
 use Ray\Aop\Pointcut;
 
 use function array_keys;
+use function dirname;
+use function escapeshellarg;
+use function file_put_contents;
+use function shell_exec;
+use function sprintf;
+use function sys_get_temp_dir;
+use function tempnam;
+use function trim;
+use function unlink;
 
 class ObjectVisualGrapherTest extends TestCase
 {
+    private const SOURCE_URL = 'https://github.com/ray-di/Ray.ObjectGrapher/blob/1.x';
+
     /** @var ObjectGrapher */
     protected $objectGrapher;
 
@@ -49,6 +60,49 @@ class ObjectVisualGrapherTest extends TestCase
     {
         $dot = ($this->objectGrapher)(new PackageModule());
         $this->assertStringContainsString('_BEAR_Sunday_Provide_Transfer_ConditionalResponseInterface_ -> class_BEAR_Sunday_Provide_Transfer_ConditionalResponse [style=dashed, arrowtail=none, arrowhead=onormal]', $dot);
+    }
+
+    public function testNoSourceLinkByDefault(): void
+    {
+        $dot = ($this->objectGrapher)(new FakeModule());
+
+        $this->assertStringNotContainsString('URL=', $dot);
+        $this->assertStringNotContainsString('target=', $dot);
+    }
+
+    public function testSourceLinksForClassesAndInterfaces(): void
+    {
+        $dot = (new ObjectGrapher(self::SOURCE_URL, dirname(__DIR__)))(new FakeModule());
+
+        foreach (['DatabaseLogger', 'LoggerInterface', 'PdoInterface', 'PdoProvider', 'FooInterface', 'Foo'] as $name) {
+            $this->assertStringContainsString(sprintf('URL="%s/tests/Fake/%s.php", target="_blank"', self::SOURCE_URL, $name), $dot);
+        }
+    }
+
+    public function testNoSourceLinksForVendorClasses(): void
+    {
+        $dot = (new ObjectGrapher(self::SOURCE_URL, dirname(__DIR__)))(new ResourceModule('a'));
+
+        $this->assertStringNotContainsString('URL=', $dot);
+    }
+
+    public function testSvgHasSourceLinks(): void
+    {
+        $dotCommand = trim((string) shell_exec('command -v dot'));
+        if ($dotCommand === '') {
+            $this->markTestSkipped('Graphviz dot is not installed');
+        }
+
+        $dotFile = tempnam(sys_get_temp_dir(), 'grapher');
+        file_put_contents($dotFile, (new ObjectGrapher(self::SOURCE_URL, dirname(__DIR__)))(new FakeModule()));
+        try {
+            $svg = (string) shell_exec(sprintf('%s -Tsvg %s', escapeshellarg($dotCommand), escapeshellarg($dotFile)));
+        } finally {
+            unlink($dotFile);
+        }
+
+        $this->assertStringContainsString(sprintf('<a xlink:href="%s/tests/Fake/DatabaseLogger.php" xlink:title="Ray\ObjectGrapher\DatabaseLogger" target="_blank">', self::SOURCE_URL), $svg);
+        $this->assertStringContainsString(sprintf('<a xlink:href="%s/tests/Fake/LoggerInterface.php" xlink:title="Ray\ObjectGrapher\LoggerInterface" target="_blank">', self::SOURCE_URL), $svg);
     }
 
     public function testConcreteDependencyAnalysisDoesNotMutateModule(): void

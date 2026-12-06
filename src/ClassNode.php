@@ -38,10 +38,11 @@ final class ClassNode implements NodeInterface
      * @param string        $id      ID
      * @param string        $class   class
      * @param array<string> $setters
+     * @param string        $link    DOT attributes from SourceLink
      *
      * @throws ReflectionException
      */
-    public function __construct(string $id, string $class, array $setters)
+    public function __construct(string $id, string $class, array $setters, private string $link = '')
     {
         if (in_array($id, self::$ids, true)) {
             $this->invalid = true;
@@ -69,7 +70,7 @@ final class ClassNode implements NodeInterface
         <td align="left" port="header" bgcolor="#000000"><font color="grey" point-size="12">{$this->namespace}<br align="left"/></font><font color="#ffffff">{$this->class}<br align="left"/></font></td>
     </tr>
 {$this->settersTable}
-</table>>, shape=box]
+</table>>, shape=box{$this->link}]
 EOT;
 
         return str_replace(PHP_EOL, '', $html);

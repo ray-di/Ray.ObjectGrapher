@@ -44,6 +44,23 @@ On Linux, you can use the command-line `dot` tool to convert `.dot` files into i
   dot -T png my_injector.dot > my_injector.png
 ```
 
+### Clickable SVG
+Pass the base URL of your source tree and the local directory it points to. Each class and interface node then links to its source file, and clicking a box in the SVG opens it in a new tab.
+
+```php
+$dot = (new ObjectGrapher(
+    sourceUrl: 'https://github.com/vendor/repo/blob/1.x',
+    rootDir: dirname(__DIR__),
+))(new FooModule);
+file_put_contents('my_injector.dot', $dot);
+```
+
+```shell
+dot -T svg my_injector.dot > my_injector.svg
+```
+
+Classes outside `rootDir`, under `rootDir/vendor/`, and built-in PHP classes are not linked.
+
 #### Graph display
 
 Edges:
