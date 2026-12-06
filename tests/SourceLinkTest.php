@@ -7,7 +7,7 @@ namespace Ray\ObjectGrapher;
 use ArrayObject;
 use PHPUnit\Framework\TestCase;
 use Ray\Di\Injector;
-use Ray\ObjectGrapher\Exception\LogicException;
+use Ray\ObjectGrapher\Exception\InvalidSourceLink;
 
 use function dirname;
 use function file_put_contents;
@@ -105,7 +105,7 @@ class SourceLinkTest extends TestCase
     /** @dataProvider invalidConfigProvider */
     public function testInvalidConfig(string $sourceUrl, string $rootDir): void
     {
-        $this->expectException(LogicException::class);
+        $this->expectException(InvalidSourceLink::class);
 
         new SourceLink($sourceUrl, $rootDir);
     }

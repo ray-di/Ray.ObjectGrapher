@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Ray\ObjectGrapher;
 
-use Ray\ObjectGrapher\Exception\LogicException;
+use Ray\ObjectGrapher\Exception\InvalidSourceLink;
 use ReflectionClass;
 
 use function array_map;
@@ -38,7 +38,7 @@ final class SourceLink
 
         $realRootDir = realpath($rootDir);
         if ($this->sourceUrl === '' || $rootDir === '' || $realRootDir === false) {
-            throw new LogicException(sprintf('Both sourceUrl and an existing rootDir are required: sourceUrl="%s" rootDir="%s"', $sourceUrl, $rootDir));
+            throw new InvalidSourceLink(sprintf('Both sourceUrl and an existing rootDir are required: sourceUrl="%s" rootDir="%s"', $sourceUrl, $rootDir));
         }
 
         $this->rootDir = rtrim($this->normalize($realRootDir), '/') . '/';
